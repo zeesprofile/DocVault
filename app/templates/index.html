@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}DocVault | Encrypted document locker{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="container hero-grid">
+        <div class="hero-copy">
+            <p class="eyebrow">Encrypted document locker</p>
+            <h1>Your documents, locked down and shared on your terms.</h1>
+            <p class="lead">
+                DocVault is being built to store your files encrypted, and to let you
+                share a single document through a temporary link that you can revoke
+                at any time.
+            </p>
+            <div class="hero-actions">
+                <a class="btn btn-primary" href="#features">See what's planned</a>
+                <a class="btn btn-secondary" href="{{ url_for('main.health') }}">Check server status</a>
+            </div>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+            <div class="vault-card">
+                <div class="vault-card-header">
+                    <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+                    <span class="vault-card-title">Interface preview &middot; sample data</span>
+                </div>
+                <ul class="file-list">
+                    <li class="file-row">
+                        <span class="file-icon">PDF</span>
+                        <span class="file-info"><strong>Tenancy-agreement.pdf</strong><small>2.1 MB</small></span>
+                        <span class="chip chip-ok">Encrypted</span>
+                    </li>
+                    <li class="file-row">
+                        <span class="file-icon">DOC</span>
+                        <span class="file-info"><strong>Project-report.docx</strong><small>840 KB</small></span>
+                        <span class="chip chip-time">Link expires in 24h</span>
+                    </li>
+                    <li class="file-row">
+                        <span class="file-icon">IMG</span>
+                        <span class="file-info"><strong>Passport-scan.jpg</strong><small>1.4 MB</small></span>
+                        <span class="chip chip-ok">Encrypted</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="features">
+    <div class="container">
+        <h2>What DocVault is being built to do</h2>
+        <p class="section-intro">None of these features are available yet. This is the plan.</p>
+
+        <div class="card-grid">
+            <article class="card">
+                <span class="badge">Planned</span>
+                <h3>Encrypted storage</h3>
+                <p>Files are encrypted with AES-256-GCM before they are written to disk, with a separate key for every document.</p>
+            </article>
+            <article class="card">
+                <span class="badge">Planned</span>
+                <h3>Expiring share links</h3>
+                <p>Share one document through an unguessable link that stops working when its time runs out.</p>
+            </article>
+            <article class="card">
+                <span class="badge">Planned</span>
+                <h3>Revoke any time</h3>
+                <p>Changed your mind? Cancel a link manually and it stops working immediately.</p>
+            </article>
+            <article class="card">
+                <span class="badge">Planned</span>
+                <h3>Activity history</h3>
+                <p>See when documents were uploaded, downloaded and shared, so nothing happens unnoticed.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="section section-alt" id="status">
+    <div class="container">
+        <h2>Project status</h2>
+        <div class="status-panel">
+            <p class="status-lead">
+                Document management is coming soon. The application foundation is
+                in place, and the features below will be added one at a time.
+            </p>
+            <ol class="roadmap">
+                <li><span class="roadmap-label">Application foundation</span><span class="pill pill-done">Done</span></li>
+                <li><span class="roadmap-label">Accounts and login</span><span class="pill pill-next">Next</span></li>
+                <li><span class="roadmap-label">Document upload and encrypted storage</span><span class="pill">Planned</span></li>
+                <li><span class="roadmap-label">Secure share links, expiry and revocation</span><span class="pill">Planned</span></li>
+                <li><span class="roadmap-label">Activity history and profile settings</span><span class="pill">Planned</span></li>
+            </ol>
+        </div>
+    </div>
+</section>
+{% endblock %}
