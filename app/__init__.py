@@ -1,0 +1,49 @@
+"""DocVault application factory."""
+
+import os
+
+from flask import Flask, render_template
+
+from app.config import get_config
+from app.extensions import csrf, db, limiter, login_manager
+
+
+def create_app(config_name=None):
+    """Create and configure a DocVault Flask application."""
+    app = Flask(__name__, instance_relative_config=True)
+
+    config_class = get_config(config_name)
+    app.config.from_object(config_class)
+    config_class.init_app(app)  # environment-specific safety checks
+
+    # The instance folder holds private runtime data (database, uploads later).
+    os.makedirs(app.instance_path, exist_ok=True)
+
+    db.init_app(app)
+    login_manager.init_app(app)
+    csrf.init_app(app)
+    limiter.init_app(app)
+
+    register_blueprints(app)
+    register_error_handlers(app)
+
+    return app
+
+
+def register_blueprints(app):
+    """Attach all blueprints to the app."""
+    from app.blueprints.main import main_bp
+
+    app.register_blueprint(main_bp)
+
+
+def register_error_handlers(app):
+    """Friendly pages for common errors. Details are never shown to visitors."""
+
+    @app.errorhandler(404)
+    def page_not_found(error):
+        return render_template("errors/404.html"), 404
+
+    @app.errorhandler(500)
+    def internal_server_error(error):
+        return render_template("errors/500.html"), 500
