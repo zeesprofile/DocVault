@@ -1,0 +1,12 @@
+{% macro render_field(field, hint=None) %}
+<div class="form-group{% if field.errors %} has-error{% endif %}">
+    {{ field.label(class="form-label") }}
+    {{ field(class="form-input", **kwargs) }}
+    {% if hint and not field.errors %}
+        <p class="form-hint">{{ hint }}</p>
+    {% endif %}
+    {% for error in field.errors %}
+        <p class="form-error">{{ error }}</p>
+    {% endfor %}
+</div>
+{% endmacro %}
