@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | DocVault{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <p class="eyebrow">Dashboard</p>
+        <h1>Welcome, {{ current_user.username }}</h1>
+
+        <div class="dashboard-grid">
+            <article class="card">
+                <h3>Your account</h3>
+                <dl class="detail-list">
+                    <div><dt>Username</dt><dd>{{ current_user.username }}</dd></div>
+                    <div><dt>Email</dt><dd>{{ current_user.email }}</dd></div>
+                    <div><dt>Member since</dt><dd>{{ current_user.created_at.strftime("%d %b %Y") }} (UTC)</dd></div>
+                </dl>
+                <form method="post" action="{{ url_for('auth.logout') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn btn-secondary" type="submit">Sign out</button>
+                </form>
+            </article>
+
+            <article class="card">
+                <span class="badge">Coming soon</span>
+                <h3>Your documents</h3>
+                <p>Uploading and encrypted storage arrive in a later milestone. Nothing is stored yet.</p>
+            </article>
+        </div>
+    </div>
+</section>
+{% endblock %}
