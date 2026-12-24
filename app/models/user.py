@@ -21,6 +21,18 @@ class User(UserMixin, db.Model):
     is_active = db.Column(db.Boolean, nullable=False, default=True)
     created_at = db.Column(UTCDateTime, nullable=False, default=utcnow)
 
+    # Deleting a user deletes their documents (and, through them, share links).
+    documents = db.relationship(
+        "Document",
+        back_populates="owner",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+    # Activity history is kept when a user is deleted (user_id becomes NULL).
+    activity_logs = db.relationship(
+        "ActivityLog", back_populates="user", passive_deletes=True
+    )
+
     __table_args__ = (
         # Usernames must be unique ignoring upper/lower case ("Alice" == "alice").
         db.Index("uq_users_username_lower", db.func.lower(username), unique=True),
