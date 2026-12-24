@@ -16,3 +16,16 @@ csrf = CSRFProtect()
 # In-memory counters are fine for local development and a single worker.
 # No default limits yet; specific limits are added to routes in later milestones.
 limiter = Limiter(key_func=get_remote_address, storage_uri="memory://")
+
+
+@login_manager.user_loader
+def load_user(user_id):
+    """TEMPORARY user loader.
+
+    Flask-Login calls this to turn a user ID (stored in the session cookie)
+    into a user object. We have no User model or login system yet, so nobody
+    can be logged in: returning None means every visitor is anonymous.
+
+    This will be replaced by a database lookup when authentication is built.
+    """
+    return None
