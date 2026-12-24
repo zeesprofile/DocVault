@@ -14,18 +14,33 @@ login_manager = LoginManager()
 csrf = CSRFProtect()
 
 # In-memory counters are fine for local development and a single worker.
-# No default limits yet; specific limits are added to routes in later milestones.
+# Specific limits are applied to individual routes (login, registration).
 limiter = Limiter(key_func=get_remote_address, storage_uri="memory://")
+
+# ----- Flask-Login settings -----
+login_manager.login_view = "auth.login"
+login_manager.login_message = "Please sign in to continue."
+login_manager.login_message_category = "info"
+# "strong": the session is dropped if the browser's IP/user-agent fingerprint changes.
+login_manager.session_protection = "strong"
 
 
 @login_manager.user_loader
 def load_user(user_id):
-    """TEMPORARY user loader.
+    """Turn the user ID stored in the session into a User from the database.
 
-    Flask-Login calls this to turn a user ID (stored in the session cookie)
-    into a user object. We have no User model or login system yet, so nobody
-    can be logged in: returning None means every visitor is anonymous.
-
-    This will be replaced by a database lookup when authentication is built.
+    Returns None (meaning "not logged in") for malformed IDs, unknown users
+    and disabled accounts.
     """
-    return None
+    # Imported here to avoid a circular import (models import this module).
+    from app.models.user import User
+
+    try:
+        numeric_id = int(user_id)
+    except (TypeError, ValueError):
+        return None
+
+    user = db.session.get(User, numeric_id)
+    if user is None or not user.is_active:
+        return None
+    return user
