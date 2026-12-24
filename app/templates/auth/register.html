@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_form_macros.html" import render_field %}
+
+{% block title %}Create account | DocVault{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="container auth-container">
+        <div class="auth-card">
+            <h1>Create your account</h1>
+            <p class="auth-sub">Start your private, encrypted document vault.</p>
+
+            <form method="post" class="form" novalidate>
+                {{ form.hidden_tag() }}
+                {{ render_field(form.username, hint="3 to 50 characters: letters, numbers, dots, dashes, underscores.", autocomplete="username", autofocus=true) }}
+                {{ render_field(form.email, type="email", autocomplete="email") }}
+                {{ render_field(form.password, hint="At least 10 characters.", autocomplete="new-password") }}
+                {{ render_field(form.confirm_password, autocomplete="new-password") }}
+                <button class="btn btn-primary btn-block" type="submit">Create account</button>
+            </form>
+
+            <p class="auth-footer">Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+        </div>
+    </div>
+</section>
+{% endblock %}
