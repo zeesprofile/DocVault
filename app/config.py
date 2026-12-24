@@ -13,9 +13,13 @@ import secrets
 from pathlib import Path
 
 from dotenv import load_dotenv
+from sqlalchemy.engine import make_url
 
 # Project root: F:\DocVault (the folder that contains "app", "instance", ".env")
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Private runtime data lives here (database now, encrypted uploads later).
+INSTANCE_DIR = BASE_DIR / "instance"
 
 # Load variables from .env into the environment (does not override real
 # environment variables that are already set).
@@ -33,22 +37,50 @@ def _is_weak_secret(value):
 
 
 def _resolve_database_uri():
-    """Return the database URI from DATABASE_URL, with a safe local default."""
+    """Return the database URI from DATABASE_URL, with a safe local default.
+
+    Relative SQLite paths are resolved like this:
+      sqlite:///docvault.db           -> <project>/instance/docvault.db
+      sqlite:///instance/docvault.db  -> <project>/instance/docvault.db
+      sqlite:///data/other.db         -> <project>/data/other.db
+    Absolute paths and non-SQLite URLs are used exactly as given.
+    """
     url = os.environ.get("DATABASE_URL", "").strip()
     sqlite_prefix = "sqlite:///"
 
     if not url:
-        default_path = BASE_DIR / "instance" / "docvault.db"
-        return f"{sqlite_prefix}{default_path.as_posix()}"
+        return f"{sqlite_prefix}{(INSTANCE_DIR / 'docvault.db').as_posix()}"
 
-    # Relative SQLite paths (e.g. sqlite:///instance/docvault.db) are resolved
-    # from the project root so the file lands where you expect.
     if url.startswith(sqlite_prefix) and not url.startswith("sqlite:////"):
         location = url[len(sqlite_prefix):]
         if location and location != ":memory:" and not Path(location).is_absolute():
-            return f"{sqlite_prefix}{(BASE_DIR / location).as_posix()}"
+            if "/" not in location and "\\" not in location:
+                # Bare filename: keep it in the instance folder.
+                resolved = INSTANCE_DIR / location
+            else:
+                resolved = BASE_DIR / location
+            return f"{sqlite_prefix}{resolved.as_posix()}"
 
     return url
+
+
+def _ensure_sqlite_inside_instance_folder(uri):
+    """Development safety check: a SQLite file must live in instance/."""
+    url = make_url(uri)
+    if not url.drivername.startswith("sqlite"):
+        return
+    if not url.database or url.database == ":memory:":
+        return
+
+    db_path = Path(url.database).resolve()
+    try:
+        db_path.relative_to(INSTANCE_DIR.resolve())
+    except ValueError:
+        raise RuntimeError(
+            f"In development the SQLite database must be inside {INSTANCE_DIR}, "
+            f"but DATABASE_URL points to {db_path}. "
+            "Use DATABASE_URL=sqlite:///instance/docvault.db in your .env file."
+        )
 
 
 def _max_upload_bytes():
@@ -88,6 +120,8 @@ class DevelopmentConfig(Config):
 
     @classmethod
     def init_app(cls, app):
+        _ensure_sqlite_inside_instance_folder(app.config["SQLALCHEMY_DATABASE_URI"])
+
         if _is_weak_secret(app.config.get("SECRET_KEY")):
             # Temporary key for this run only. Never printed or stored.
             app.config["SECRET_KEY"] = secrets.token_hex(32)
