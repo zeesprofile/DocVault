@@ -1,0 +1,93 @@
+/* DocVault: forms, flash messages, auth pages and dashboard */
+
+:root {
+    --danger: #ff7a7a;
+}
+
+/* ---------- Flash messages ---------- */
+.flash-stack { padding-top: 1.25rem; display: grid; gap: 0.5rem; }
+
+.flash {
+    padding: 0.8rem 1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left-width: 4px;
+    border-radius: var(--radius-sm);
+    font-size: 0.95rem;
+}
+
+.flash-success { border-left-color: var(--ok); }
+.flash-error { border-left-color: var(--danger); }
+.flash-info { border-left-color: var(--accent); }
+
+/* ---------- Navigation form (sign out button) ---------- */
+.nav-form { margin: 0; display: flex; }
+
+@media (max-width: 719px) {
+    .nav-form { padding-top: 0.5rem; }
+}
+
+/* ---------- Auth pages ---------- */
+.auth-section { padding: 3rem 0 4rem; }
+.auth-container { display: flex; justify-content: center; }
+
+.auth-card {
+    width: 100%;
+    max-width: 440px;
+    padding: 2rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+.auth-card h1 { font-size: 1.7rem; }
+.auth-sub { color: var(--muted); margin-bottom: 1.5rem; }
+.auth-footer { margin: 1.25rem 0 0; color: var(--muted); font-size: 0.95rem; text-align: center; }
+
+/* ---------- Forms ---------- */
+.form-group { margin-bottom: 1.1rem; }
+
+.form-label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.form-input {
+    width: 100%;
+    padding: 0.7rem 0.9rem;
+    background: var(--bg-alt);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font: inherit;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.has-error .form-input { border-color: var(--danger); }
+
+.form-hint { margin: 0.35rem 0 0; color: var(--muted); font-size: 0.82rem; }
+.form-error { margin: 0.35rem 0 0; color: var(--danger); font-size: 0.85rem; }
+
+.btn-block { display: block; width: 100%; text-align: center; }
+
+/* ---------- Dashboard ---------- */
+.dashboard-grid {
+    display: grid;
+    gap: 1.25rem;
+    margin-top: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+
+.detail-list { margin: 0 0 1.25rem; }
+.detail-list div { padding: 0.6rem 0; border-top: 1px solid var(--border); }
+.detail-list dt { color: var(--muted); font-size: 0.8rem; }
+.detail-list dd { margin: 0.1rem 0 0; overflow-wrap: anywhere; }
