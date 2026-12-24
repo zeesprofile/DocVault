@@ -32,9 +32,13 @@ def create_app(config_name=None):
 
 def register_blueprints(app):
     """Attach all blueprints to the app."""
+    from app.blueprints.auth import auth_bp
+    from app.blueprints.dashboard import dashboard_bp
     from app.blueprints.main import main_bp
 
     app.register_blueprint(main_bp)
+    app.register_blueprint(auth_bp)
+    app.register_blueprint(dashboard_bp)
 
 
 def register_error_handlers(app):
@@ -46,4 +50,8 @@ def register_error_handlers(app):
 
     @app.errorhandler(500)
     def internal_server_error(error):
+        try:
+            db.session.rollback()  # never leave a broken transaction open
+        except Exception:
+            pass
         return render_template("errors/500.html"), 500
