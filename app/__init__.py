@@ -3,6 +3,7 @@
 import os
 
 from flask import Flask, render_template
+from flask_wtf.csrf import CSRFError
 
 from app.config import get_config
 from app.extensions import csrf, db, limiter, login_manager
@@ -44,9 +45,32 @@ def register_blueprints(app):
 def register_error_handlers(app):
     """Friendly pages for common errors. Details are never shown to visitors."""
 
+    @app.errorhandler(CSRFError)
+    def csrf_failed(error):
+        # A missing, expired or forged form token. The reason is not shown.
+        return (
+            render_template(
+                "errors/400.html",
+                heading="That form has expired",
+                message=(
+                    "For your security, the form could not be verified. "
+                    "Go back, reload the page and try again."
+                ),
+            ),
+            400,
+        )
+
+    @app.errorhandler(400)
+    def bad_request(error):
+        return render_template("errors/400.html"), 400
+
     @app.errorhandler(404)
     def page_not_found(error):
         return render_template("errors/404.html"), 404
+
+    @app.errorhandler(429)
+    def too_many_requests(error):
+        return render_template("errors/429.html"), 429
 
     @app.errorhandler(500)
     def internal_server_error(error):
