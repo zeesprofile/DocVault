@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Too many attempts | DocVault{% endblock %}
+
+{% block content %}
+<section class="error-page">
+    <div class="container">
+        <p class="error-code">429</p>
+        <h1>Too many attempts</h1>
+        <p class="lead">You have made too many requests in a short time. Please wait a minute and try again.</p>
+        <a class="btn btn-primary" href="{{ url_for('main.index') }}">Back to the homepage</a>
+    </div>
+</section>
+{% endblock %}
