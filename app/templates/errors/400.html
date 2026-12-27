@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Request could not be completed | DocVault{% endblock %}
+
+{% block content %}
+<section class="error-page">
+    <div class="container">
+        <p class="error-code">400</p>
+        <h1>{{ heading|default("We could not process that request") }}</h1>
+        <p class="lead">{{ message|default("Something about that request was not valid. Please go back and try again.") }}</p>
+        <div class="hero-actions" style="justify-content: center;">
+            <a class="btn btn-primary" href="{{ url_for('main.index') }}">Back to the homepage</a>
+            {% if current_user.is_authenticated %}
+                <a class="btn btn-secondary" href="{{ url_for('dashboard.index') }}">Go to dashboard</a>
+            {% else %}
+                <a class="btn btn-secondary" href="{{ url_for('auth.login') }}">Sign in</a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}
