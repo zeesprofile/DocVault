@@ -3,7 +3,7 @@
 import re
 
 import pytest
-from flask import abort
+from flask import abort, g
 from sqlalchemy import func, select
 
 from app.extensions import db, limiter
@@ -34,6 +34,16 @@ def csrf_token_from(page_html):
     match = re.search(r'name="csrf_token"[^>]*value="([^"]+)"', page_html)
     assert match is not None, "No CSRF token found on the page"
     return match.group(1)
+
+
+def forget_cached_csrf_token():
+    """Mimic a real browser, where every request starts with a fresh `g`.
+
+    The `app` fixture keeps one app context open for the whole test, so Flask's
+    `g` survives between requests. Flask-WTF caches the signed CSRF token in `g`,
+    and that cached copy goes stale when the session is cleared (login does this).
+    """
+    g.pop("csrf_token", None)
 
 
 def login_with_csrf(client):
@@ -109,6 +119,8 @@ def test_logout_requires_csrf_token(client, csrf_on):
     create_user()
     login_with_csrf(client)
 
+    # Login cleared the session, so a new request must get a new token.
+    forget_cached_csrf_token()
     dashboard = client.get("/dashboard")
     assert dashboard.status_code == 200
     token = csrf_token_from(html(dashboard))
