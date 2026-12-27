@@ -1,6 +1,7 @@
 """Shared pytest fixtures."""
 
 import pytest
+from flask import g
 
 import app.models  # noqa: F401  (registers all models with SQLAlchemy)
 from app import create_app
@@ -13,6 +14,16 @@ def app():
     flask_app = create_app("testing")
     limiter.enabled = False  # rate limiting is tested separately
     limiter.reset()
+
+    @flask_app.before_request
+    def _forget_cached_csrf_token():
+        # The fixture below keeps ONE app context open for the whole test, so
+        # Flask's `g` would otherwise survive between requests. Flask-WTF caches
+        # the signed CSRF token in `g`, which goes stale when the session is
+        # cleared (for example at login). In production every request gets a
+        # fresh `g`; this makes the tests behave the same way.
+        g.pop("csrf_token", None)
+
     with flask_app.app_context():
         db.create_all()
         yield flask_app
