@@ -192,7 +192,7 @@ def test_500_page_still_works(app, client):
     assert "went wrong" in body
     assert "Traceback" not in body
 
-
+  
 def test_generic_400_page(app, client):
     @app.route("/bad")
     def bad():
