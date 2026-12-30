@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}File too large | DocVault{% endblock %}
+
+{% block content %}
+<section class="error-page">
+    <div class="container">
+        <p class="error-code">413</p>
+        <h1>That file is too large</h1>
+        <p class="lead">Choose a smaller file and try again. Nothing was saved.</p>
+        <a class="btn btn-primary" href="{{ url_for('documents.upload') }}">Back to upload</a>
+    </div>
+</section>
+{% endblock %}
